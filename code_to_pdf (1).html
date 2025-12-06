@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTA Component Code</title>
+    <style>
+        @media print {
+            body { margin: 0; }
+            .no-print { display: none; }
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            margin: 0;
+            padding: 20px;
+            background: white;
+            color: black;
+            font-size: 9pt;
+            line-height: 1.4;
+        }
+        .container {
+            max-width: 8.5in;
+            margin: 0 auto;
+            background: white;
+        }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #333;
+        }
+        .print-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        .print-btn:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <button class="print-btn no-print" onclick="window.print()">Print to PDF</button>
+    
+    <div class="container">
+        <div class="header">
+            <h1>CTA.tsx Component Code</h1>
+            <p>components/CTA.tsx</p>
+        </div>
+        
+        <pre>// components/CTA.tsx
+
+import React, { useState } from 'react';
+// FIX: Import `Variants` to explicitly type animation variants.
+import { motion, AnimatePresence, Variants } from 'framer-motion';
+import { Send, Loader, CheckCircle, AlertTriangle, Mail, MapPin, Share2, Wand2 } from 'lucide-react';
+import { useCtaFormStore } from '../store/useCtaFormStore';
+
+const CTA: React.FC = () => {
+    const { formData, status, setFormField, submitForm, isGeneratingMessage, generationError, generateMessage } = useCtaFormStore();
+    const [showPromptModal, setShowPromptModal] = useState(false);
+    const [promptInput, setPromptInput] = useState('');
+
+    const handleChange = (e: React.ChangeEvent&lt;HTMLInputElement | HTMLTextAreaElement&gt;) => {
+        const { name, value } = e.target;
+        setFormField(name as keyof typeof formData, value);
+    };
+
+    const handleSubmit = async (e: React.FormEvent&lt;HTMLFormElement&gt;) => {
+        e.preventDefault();
+        submitForm();
+    };
+
+    const handleGenerateClick = async () => {
+        if (!promptInput.trim()) return;
+        await generateMessage(promptInput);
+        setShowPromptModal(false);
+        setPromptInput('');
+    };
+
+    const inputClasses = "w-full bg-surface border border-primary-light/20 rounded-lg px-4 py-3 text-text-primary placeholder-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-primary transition-all duration-300";
+
+    const cardContainerVariants = {
+        hidden: { opacity: 0 },
+        visible: {
+            opacity: 1,
+            transition: {
+                staggerChildren: 0.2,
+                delayChildren: 0.2,
+            },
+        },
+    };
+
+    // FIX: Explicitly type variants with `Variants` from framer-motion to resolve type inference issues with the `ease` property.
+    const cardVariants: Variants = {
+        hidden: { opacity: 0, y: 30 },
+        visible: {
+            opacity: 1,
+            y: 0,
+            transition: { duration: 0.6, ease: 'easeOut' },
+        },
+    };
+
+    return (
+        &lt;section id="contact" className="py-20 lg:py-32 bg-background"&gt;
+            &lt;div className="container mx-auto px-6"&gt;
+                &lt;motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5 }}
+                &gt;
+                    &lt;h2 className="text-4xl md:text-5xl font-bold font-display text-center mb-4 text-text-primary"&gt;
+                        Get In Touch
+                    &lt;/h2&gt;
+                    &lt;p className="text-center text-text-secondary mb-12 max-w-2xl mx-auto"&gt;
+                        Have a project in mind or just want to say hello? Drop us a line. We'd love to hear from you and discuss how we can create something incredible together.
+                    &lt;/p&gt;
+                &lt;/motion.div&gt;
+
+                &lt;div className="grid lg:grid-cols-5 gap-12"&gt;
+                    &lt;motion.div
+                        className="lg:col-span-3"
+                        initial={{ opacity: 0, x: -50 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true, amount: 0.3 }}
+                        transition={{ duration: 0.8, ease: 'easeOut' }}
+                    &gt;
+                        &lt;form onSubmit={handleSubmit} className="space-y-6"&gt;
+                            &lt;div className="grid sm:grid-cols-2 gap-6"&gt;
+                                &lt;div&gt;
+                                    &lt;label htmlFor="name" className="sr-only"&gt;Name&lt;/label&gt;
+                                    &lt;input type="text" name="name" id="name" placeholder="Your Name" required value={formData.name} onChange={handleChange} className={inputClasses} /&gt;
+                                &lt;/div&gt;
+                                &lt;div&gt;
+                                    &lt;label htmlFor="email" className="sr-only"&gt;Email&lt;/label&gt;
+                                    &lt;input type="email" name="email" id="email" placeholder="Your Email" required value={formData.email} onChange={handleChange} className={inputClasses} /&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+                            &lt;div&gt;
+                                &lt;label htmlFor="subject" className="sr-only"&gt;Subject&lt;/label&gt;
+                                &lt;input type="text" name="subject" id="subject" placeholder="Subject" required value={formData.subject} onChange={handleChange} className={inputClasses} /&gt;
+                            &lt;/div&gt;
+                            &lt;div&gt;
+                                &lt;div className="flex justify-between items-center mb-2"&gt;
+                                    &lt;label htmlFor="message" className="sr-only"&gt;Message&lt;/label&gt;
+                                    &lt;button type="button" onClick={() =&gt; setShowPromptModal(true)} className="flex items-center gap-2 text-sm text-primary-light hover:text-accent transition-colors" data-cursor-hover&gt;
+                                        &lt;Wand2 size={16} /&gt;
+                                        Generate with AI
+                                    &lt;/button&gt;
+                                &lt;/div&gt;
+                                &lt;textarea name="message" id="message" placeholder="Your Message" required rows={6} value={formData.message} onChange={handleChange} className={inputClasses}&gt;&lt;/textarea&gt;
+                            &lt;/div&gt;
+                            &lt;div&gt;
+                                &lt;button
+                                    type="submit"
+                                    disabled={status === 'sending'}
+                                    aria-disabled={status === 'sending'}
+                                    className="group relative w-full inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-background bg-accent rounded-lg overflow-hidden transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    data-cursor-hover
+                                &gt;
+                                    &lt;span className="absolute inset-0 w-full h-full bg-primary-light transition-all duration-500 ease-in-out transform -translate-x-full group-hover:translate-x-0"&gt;&lt;/span&gt;
+                                    &lt;span className="relative flex items-center justify-center w-full"&gt;
+                                        &lt;AnimatePresence mode="wait"&gt;
+                                            {status === 'sending' ? (
+                                                &lt;motion.div key="sending" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}&gt;
+                                                    &lt;Loader className="animate-spin" /&gt;
+                                                &lt;/motion.div&gt;
+                                            ) : (
+                                                &lt;motion.span key="send" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="flex items-center"&gt;
+                                                    Send Message &lt;Send className="ml-2 h-5 w-5" /&gt;
+                                                &lt;/motion.span&gt;
+                                            )}
+                                        &lt;/AnimatePresence&gt;
+                                    &lt;/span&gt;
+                                &lt;/button&gt;
+                            &lt;/div&gt;
+                            &lt;AnimatePresence&gt;
+                                {status === 'success' &amp;&amp; (
+                                    &lt;motion.div
+                                        key="success"
+                                        role="alert"
+                                        aria-live="polite"
+                                        initial={{ opacity: 0, height: 0 }}
+                                        animate={{ opacity: 1, height: 'auto' }}
+                                        exit={{ opacity: 0, height: 0 }}
+                                        className="text-center p-3 rounded-lg bg-green-500/20 text-green-300 flex items-center justify-center gap-2"
+                                    &gt;
+                                        &lt;CheckCircle size={20} /&gt;
+                                        &lt;span&gt;Message sent successfully! We'll get back to you soon.&lt;/span&gt;
+                                    &lt;/motion.div&gt;
+                                )}
+                                {status === 'error' &amp;&amp; (
+                                    &lt;motion.div
+                                        key="error"
+                                        role="alert"
+                                        aria-live="polite"
+                                        initial={{ opacity: 0, height: 0 }}
+                                        animate={{ opacity: 1, height: 'auto' }}
+                                        exit={{ opacity: 0, height: 0 }}
+                                        className="text-center p-3 rounded-lg bg-red-500/20 text-red-300 flex items-center justify-center gap-2"
+                                    &gt;
+                                        &lt;AlertTriangle size={20} /&gt;
+                                        &lt;span&gt;Something went wrong. Please try again later.&lt;/span&gt;
+                                    &lt;/motion.div&gt;
+                                )}
+                            &lt;/AnimatePresence&gt;
+                        &lt;/form&gt;
+                    &lt;/motion.div&gt;
+
+                     &lt;motion.div
+                        className="lg:col-span-2 space-y-8"
+                        variants={cardContainerVariants}
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{ once: true, amount: 0.2 }}
+                    &gt;
+                        &lt;motion.div variants={cardVariants}&gt;
+                            &lt;div className="flex items-start space-x-4 p-6 rounded-lg bg-surface/50 border border-primary-light/20"&gt;
+                                &lt;div className="text-primary mt-1" aria-hidden="true"&gt;&lt;Mail size={24} /&gt;&lt;/div&gt;
+                                &lt;div&gt;
+                                    &lt;h4 className="font-bold text-text-primary text-xl"&gt;Email Us&lt;/h4&gt;
+                                    &lt;p className="text-text-secondary"&gt;Our inbox is always open. Whether you have a question or just want to chat, we're here.&lt;/p&gt;
+                                    &lt;a href="mailto:hello@ckayzdesigns.com" className="text-primary-light hover:text-accent transition-colors duration-300 mt-2 inline-block" data-cursor-hover&gt;hello@ckayzdesigns.com&lt;/a&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+                        &lt;/motion.div&gt;
+                         &lt;motion.div variants={cardVariants}&gt;
+                            &lt;div className="flex items-start space-x-4 p-6 rounded-lg bg-surface/50 border border-primary-light/20"&gt;
+                                &lt;div className="text-primary mt-1" aria-hidden="true"&gt;&lt;MapPin size={24} /&gt;&lt;/div&gt;
+                                &lt;div&gt;
+                                    &lt;h4 className="font-bold text-text-primary text-xl"&gt;Our Studio&lt;/h4&gt;
+                                    &lt;p className="text-text-secondary"&gt;Based in the digital cosmos, we collaborate with clients from all corners of the globe.&lt;/p&gt;
+                                    &lt;span className="text-primary-light mt-2 inline-block"&gt;Worldwide / Remote&lt;/span&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+                         &lt;/motion.div&gt;
+                         &lt;motion.div variants={cardVariants}&gt;
+                            &lt;div className="flex items-start space-x-4 p-6 rounded-lg bg-surface/50 border border-primary-light/20"&gt;
+                                &lt;div className="text-primary mt-1" aria-hidden="true"&gt;&lt;Share2 size={24} /&gt;&lt;/div&gt;
+                                &lt;div&gt;
+                                    &lt;h4 className="font-bold text-text-primary text-xl"&gt;Follow Us&lt;/h4&gt;
+                                    &lt;p className="text-text-secondary"&gt;See our latest work and behind-the-scenes content on our social channels.&lt;/p&gt;
+                                    &lt;div className="flex space-x-4 mt-3"&gt;
+                                        &lt;a href="#" aria-label="Find us on Whatsapp" className="text-text-secondary hover:text-primary transition-colors duration-300" data-cursor-hover&gt;Whatsapp&lt;/a&gt;
+                                        &lt;a href="#" aria-label="Follow us on Instagram" className="text-text-secondary hover:text-primary transition-colors duration-300" data-cursor-hover&gt;Instagram&lt;/a&gt;
+                                        &lt;a href="#" aria-label="Follow us on Facebook" className="text-text-secondary hover:text-primary transition-colors duration-300" data-cursor-hover&gt;Facebook&lt;/a&gt;
+                                        &lt;a href="#" aria-label="Follow us on Twitter" className="text-text-secondary hover:text-primary transition-colors duration-300" data-cursor-hover&gt;Twitter&lt;/a&gt;
+                                    &lt;/div&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+                        &lt;/motion.div&gt;
+                    &lt;/motion.div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;AnimatePresence&gt;
+                {showPromptModal &amp;&amp; (
+                    &lt;div className="fixed inset-0 z-[1000] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="ai-prompt-heading"&gt;
+                        &lt;motion.div
+                            className="absolute inset-0 bg-black/80"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() =&gt; setShowPromptModal(false)}
+                        /&gt;
+                        &lt;motion.div
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.9 }}
+                            className="relative z-10 w-full max-w-lg bg-surface p-8 rounded-2xl shadow-xl border border-primary-light/20"
+                        &gt;
+                            &lt;h3 id="ai-prompt-heading" className="font-display text-2xl font-bold mb-4"&gt;Generate a Message&lt;/h3&gt;
+                            &lt;p className="text-text-secondary mb-6"&gt;Describe your project or idea, and our AI assistant will draft a professional message for you.&lt;/p&gt;
+                            &lt;div className="space-y-4"&gt;
+                                &lt;textarea
+                                    value={promptInput}
+                                    onChange={(e) =&gt; setPromptInput(e.target.value)}
+                                    placeholder="e.g., a futuristic photoshoot for my new clothing line"
+                                    rows={3}
+                                    className={inputClasses}
+                                    aria-label="Your project idea"
+                                /&gt;
+                                {generationError &amp;&amp; (
+                                    &lt;p className="text-red-300 text-sm flex items-center gap-2"&gt;&lt;AlertTriangle size={16}/&gt; {generationError}&lt;/p&gt;
+                                )}
+                                &lt;div className="flex justify-end gap-4"&gt;
+                                    &lt;button type="button" onClick={() =&gt; setShowPromptModal(false)} className="px-4 py-2 text-text-secondary hover:text-text-primary" data-cursor-hover&gt;Cancel&lt;/button&gt;
+                                    &lt;button
+                                        type="button"
+                                        onClick={handleGenerateClick}
+                                        disabled={isGeneratingMessage || !promptInput.trim()}
+                                        className="flex items-center justify-center gap-2 px-6 py-2 bg-accent text-background font-bold rounded-lg transition-opacity disabled:opacity-50"
+                                        data-cursor-hover
+                                    &gt;
+                                        {isGeneratingMessage ? &lt;Loader className="animate-spin" size={20} /&gt; : 'Generate'}
+                                    &lt;/button&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+                        &lt;/motion.div&gt;
+                    &lt;/div&gt;
+                )}
+            &lt;/AnimatePresence&gt;
+        &lt;/section&gt;
+    );
+};
+
+export default CTA;</pre>
+    </div>
+</body>
+</html>
